@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechConnect - Sistema de Cadastro Global</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --brand-main: #4F46E5;       /* Azul Indigo Moderno */
+            --brand-gradient: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+            --color-success: #10B981;    /* Verde */
+            --color-error: #EF4444;      /* Vermelho */
+            --color-warning: #F59E0B;    /* Laranja */
+            --color-info: #3B82F6;       /* Azul Info */
+            --text-main: #1E293B;
+            --text-muted: #64748B;
+            --border-base: #E2E8F0;
+            --input-bg: #F8FAFC;
+            --radius-lg: 16px;
+            --radius-md: 10px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* centralização absoluta e fundo degradê escuro */
+        body {
+            background-color: #0F172A;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(79, 70, 229, 0.2) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(124, 58, 237, 0.2) 0px, transparent 50%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+
+        /* card de formulário centralizado */
+        .form-container {
+            background: rgba(255, 255, 255, 0.98);
+            padding: 2.5rem;
+            border-radius: var(--radius-lg);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 460px;
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo-wrapper {
+            width: 52px;
+            height: 52px;
+            background: var(--brand-gradient);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem auto;
+            box-shadow: 0 8px 16px rgba(79, 70, 229, 0.3);
+        }
+
+        .logo-icon {
+            color: white;
+            width: 26px;
+            height: 26px;
+        }
+
+        .form-header h2 {
+            color: var(--text-main);
+            font-size: 1.65rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            margin-bottom: 0.25rem;
+        }
+
+        .form-header p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            margin-bottom: 1rem;
+        }
+
+        label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #475569;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 1rem;
+            color: #94A3B8;
+            width: 18px;
+            height: 18px;
+            pointer-events: none;
+        }
+
+        input {
+            width: 100%;
+            padding: 0.8rem 2.5rem 0.8rem 2.5rem;
+            border: 1.5px solid var(--border-base);
+            border-radius: var(--radius-md);
+            font-size: 0.95rem;
+            color: var(--text-main);
+            background-color: var(--input-bg);
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--brand-main);
+            background-color: white;
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15);
+        }
+
+        /* Ícones laterais de status dinâmico */
+        .status-icon {
+            position: absolute;
+            right: 1rem;
+            width: 18px;
+            height: 18px;
+            pointer-events: none;
+            display: none; /* Escondidos por padrão */
+        }
+
+        /* Classes de validação aplicadas via JS */
+        input.error { border-color: var(--color-error); background-color: #FFF5F5; }
+        input.error ~ .error-icon { display: block; color: var(--color-error); }
+
+        input.success { border-color: var(--color-success); background-color: #F0FDF4; }
+        input.success ~ .success-icon { display: block; color: var(--color-success); }
+
+        .error-msg {
+            color: var(--color-error);
+            font-size: 0.78rem;
+            font-weight: 500;
+            min-height: 1.2rem;
+            margin-top: 0.1rem;
+        }
+
+        /* Botão de alternar visibilidade da senha */
+        .toggle-password-btn {
+            position: absolute;
+            right: 0.5rem;
+            background: none;
+            border: none;
+            padding: 0.5rem;
+            color: #94A3B8;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
+
+        /* Indicador de força de senha */
+        .password-strength-wrapper {
+            margin-top: 0.4rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+
+        .strength-meter {
+            display: flex;
+            gap: 4px;
+            width: 100%;
+        }
+
+        .meter-block {
+            height: 5px;
+            flex: 1;
+            background-color: #E2E8F0;
+            border-radius: 99px;
+            transition: background-color 0.3s ease;
+        }
+
+        .strength-text {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-align: right;
+        }
+
+        /* Estados dinâmicos do medidor */
+        .strength-meter.fraca .meter-block:nth-child(1) { background-color: var(--color-error); }
+        .strength-meter.razoavel .meter-block:nth-child(1),
+        .strength-meter.razoavel .meter-block:nth-child(2) { background-color: var(--color-warning); }
+        .strength-meter.boa .meter-block:nth-child(1),
+        .strength-meter.boa .meter-block:nth-child(2),
+        .strength-meter.boa .meter-block:nth-child(3) { background-color: var(--color-info); }
+        .strength-meter.forte .meter-block { background-color: var(--color-success); }
+
+        /* Botão de Envio Principal */
+        button[type="submit"] {
+            width: 100%;
+            padding: 0.9rem;
+            background: var(--brand-gradient);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s ease;
+            margin-top: 0.5rem;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
+        }
+
+        button[type="submit"]:hover:not(:disabled) {
+            opacity: 0.95;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.3);
+        }
+
+        button[type="submit"]:disabled {
+            background: #CBD5E1;
+            box-shadow: none;
+            color: #94A3B8;
+            cursor: not-allowed;
+        }
+
+        .spinner {
+            width: 18px;
+            height: 18px;
+            border: 2.5px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Banner de Sucesso Oculto por Padrão (.hidden) */
+        .success-banner {
+            background: #ECFDF5;
+            border: 1px solid #BBF7D0;
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            margin-top: 1.25rem;
+            animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .success-banner-content {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .success-banner-icon { color: var(--color-success); width: 22px; height: 22px; }
+        .success-banner h4 { color: #14532D; font-size: 0.95rem; font-weight: 700; }
+        .success-banner p { color: #166534; font-size: 0.85rem; }
+
+        .hidden { display: none !important; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="background-glow"></div>
+
+    <div class="form-container">
+        <div class="form-header">
+            <div class="logo-wrapper">
+                <i data-lucide="user-plus" class="logo-icon"></i>
+            </div>
+            <h2>Criar Conta</h2>
+            <p>Integre-se à plataforma TechConnect</p>
+        </div>
+        
+        <form id="cadastroForm" novalidate>
+            <div class="form-group">
+                <label for="nome">Nome Completo *</label>
+                <div class="input-wrapper">
+                    <i data-lucide="user" class="input-icon"></i>
+                    <input type="text" id="nome" name="nome" placeholder="Ex: Carlos Silva" required minlength="3">
+                    <i data-lucide="check-circle" class="status-icon success-icon"></i>
+                    <i data-lucide="alert-circle" class="status-icon error-icon"></i>
+                </div>
+                <span class="error-msg" id="nome-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="email">E-mail Profissional *</label>
+                <div class="input-wrapper">
+                    <i data-lucide="mail" class="input-icon"></i>
+                    <input type="email" id="email" name="email" placeholder="nome@empresa.com" required>
+                    <i data-lucide="check-circle" class="status-icon success-icon"></i>
+                    <i data-lucide="alert-circle" class="status-icon error-icon"></i>
+                </div>
+                <span class="error-msg" id="email-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="senha">Senha de Acesso *</label>
+                <div class="input-wrapper">
+                    <i data-lucide="lock" class="input-icon"></i>
+                    <input type="password" id="senha" name="senha" placeholder="Mínimo 8 caracteres" required>
+                    <button type="button" id="togglePassword" class="toggle-password-btn" tabindex="-1">
+                        <i data-lucide="eye" id="eyeIcon"></i>
+                    </button>
+                </div>
+                <div class="password-strength-wrapper">
+                    <div class="strength-meter">
+                        <div class="meter-block"></div>
+                        <div class="meter-block"></div>
+                        <div class="meter-block"></div>
+                        <div class="meter-block"></div>
+                    </div>
+                    <span id="strength-text" class="strength-text">Segurança da senha</span>
+                </div>
+                <span class="error-msg" id="senha-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmaSenha">Confirmar Senha *</label>
+                <div class="input-wrapper">
+                    <i data-lucide="key-round" class="input-icon"></i>
+                    <input type="password" id="confirmaSenha" name="confirmaSenha" placeholder="Repita a senha" required>
+                    <i data-lucide="check-circle" class="status-icon success-icon"></i>
+                    <i data-lucide="alert-circle" class="status-icon error-icon"></i>
+                </div>
+                <span class="error-msg" id="confirmaSenha-error"></span>
+            </div>
+
+            <button type="submit" id="btnSubmit">
+                <span class="btn-text">Finalizar Cadastro</span>
+                <div class="spinner hidden"></div>
+            </button>
+        </form>
+        
+        <div id="success-message" class="success-banner hidden">
+            <div class="success-banner-content">
+                <i data-lucide="check-circle-2" class="success-banner-icon"></i>
+                <div>
+                    <h4>Cadastro Confirmado!</h4>
+                    <p>Sua conta foi homologada e finalizada no sistema.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Inicializa os ícones do Lucide
+        lucide.createIcons();
+
+        const form = document.getElementById('cadastroForm');
+        const nome = document.getElementById('nome');
+        const email = document.getElementById('email');
+        const senha = document.getElementById('senha');
+        const confirmaSenha = document.getElementById('confirmaSenha');
+        const togglePasswordBtn = document.getElementById('togglePassword');
+        const eyeIcon = document.getElementById('eyeIcon');
+        const strengthMeter = document.querySelector('.strength-meter');
+        const strengthText = document.getElementById('strength-text');
+        const btnSubmit = document.getElementById('btnSubmit');
+        const btnText = btnSubmit.querySelector('.btn-text');
+        const spinner = btnSubmit.querySelector('.spinner');
+        const successMessage = document.getElementById('success-message');
+
+        // Validações ao desfocar (Blur)
+        nome.addEventListener('blur', () => validarCampo(nome, validarNome));
+        email.addEventListener('blur', () => validarCampo(email, validarEmail));
+        confirmaSenha.addEventListener('blur', () => validarCampo(confirmaSenha, validarConfirmaSenha));
+        senha.addEventListener('blur', () => validarCampo(senha, validarSenha));
+        
+        // Atualiza força da senha em tempo real
+        senha.addEventListener('input', () => analisarForcaSenha(senha.value));
+
+        // Automação: Mostrar/Ocultar Senha
+        togglePasswordBtn.addEventListener('click', () => {
+            const tipo = senha.getAttribute('type') === 'password' ? 'text' : 'password';
+            senha.setAttribute('type', tipo);
+            eyeIcon.setAttribute('data-lucide', tipo === 'password' ? 'eye' : 'eye-off');
+            lucide.createIcons();
+        });
+
+        function validarCampo(input, funcaoValidadora) {
+            const msgErro = document.getElementById(input.id + '-error');
+            const resultado = funcaoValidadora(input.value);
+
+            if (!resultado.valido) {
+                input.classList.add('error');
+                input.classList.remove('success');
+                msgErro.textContent = resultado.mensagem;
+                return false;
+            } else {
+                input.classList.remove('error');
+                input.classList.add('success');
+                msgErro.textContent = '';
+                return true;
+            }
+        }
+
+        function validarNome(v) {
+            if (!v.trim()) return { valido: false, mensagem: 'O nome é obrigatório.' };
+            if (v.trim().length < 3) return { valido: false, mensagem: 'Mínimo de 3 caracteres.' };
+            return { valido: true };
+        }
+
+        function validarEmail(v) {
+            const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!v) return { valido: false, mensagem: 'O e-mail é obrigatório.' };
+            if (!regex.test(v)) return { valido: false, mensagem: 'Insira um e-mail válido.' };
+            return { valido: true };
+        }
+
+        function validarSenha(v) {
+            if (v.length < 8) return { valido: false, mensagem: 'Mínimo 8 caracteres.' };
+            if (!/[A-Z]/.test(v)) return { valido: false, mensagem: 'Adicione 1 letra maiúscula.' };
+            if (!/[0-9]/.test(v)) return { valido: false, mensagem: 'Adicione 1 número.' };
+            if (!/[^A-Za-z0-9]/.test(v)) return { valido: false, mensagem: 'Adicione 1 caractere especial.' };
+            return { valido: true };
+        }
+
+        function validarConfirmaSenha(v) {
+            if (!v) return { valido: false, mensagem: 'Confirme a sua senha.' };
+            if (v !== senha.value) return { valido: false, mensagem: 'As senhas não coincidem.' };
+            return { valido: true };
+        }
+
+        function analisarForcaSenha(v) {
+            strengthMeter.className = 'strength-meter';
+            if (v.length === 0) {
+                strengthText.textContent = 'Segurança da senha';
+                strengthText.style.color = 'var(--text-muted)';
+                return;
+            }
+            let n = 0;
+            if (v.length >= 8) n++;
+            if (/[A-Z]/.test(v)) n++;
+            if (/[0-9]/.test(v)) n++;
+            if (/[^A-Za-z0-9]/.test(v)) n++;
+
+            if (n <= 1) { strengthMeter.classList.add('fraca'); strengthText.textContent = 'Senha Fraca ⚠️'; strengthText.style.color = 'var(--color-error)'; }
+            else if (n === 2) { strengthMeter.classList.add('razoavel'); strengthText.textContent = 'Senha Razoável ⚖️'; strengthText.style.color = 'var(--color-warning)'; }
+            else if (n === 3) { strengthMeter.classList.add('Senha Boa 👍'); strengthText.textContent = 'Senha Boa 👍'; strengthText.style.color = 'var(--color-info)'; }
+            else if (n === 4) { strengthMeter.classList.add('forte'); strengthText.textContent = 'Senha Forte 🔒'; strengthText.style.color = 'var(--color-success)'; }
+        }
+
+        // Envio estruturado: A MENSAGEM SÓ APARECE NA FINALIZAÇÃO REAL (Após os 2 segundos)
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const vNome = validarCampo(nome, validarNome);
+            const vEmail = validarCampo(email, validarEmail);
+            const vSenha = validarCampo(senha, validarSenha);
+            const vConfirma = validarCampo(confirmaSenha, validarConfirmaSenha);
+
+            if (vNome && vEmail && vSenha && vConfirma) {
+                // Garante que o banner de sucesso comece oculto caso seja um reenvio
+                successMessage.classList.add('hidden');
+
+                // Ativa animações de processamento no botão (Funcionalidade de Loading)
+                btnSubmit.disabled = true;
+                btnText.textContent = 'Processando cadastro...';
+                spinner.classList.remove('hidden');
+
+                // Simulação assíncrona controlada (Delay de 2 segundos)
+                setTimeout(() => {
+                    // Restaura o estado operacional do botão
+                    btnSubmit.disabled = false;
+                    btnText.textContent = 'Finalizar Cadastro';
+                    spinner.classList.add('hidden');
+                    
+                    // MODIFICAÇÃO SOLICITADA: O banner de sucesso só aparece estritamente agora!
+                    successMessage.classList.remove('hidden');
+                    
+                    // Limpa totalmente o formulário e os marcadores visuais
+                    form.reset();
+                    [nome, email, senha, confirmaSenha].forEach(input => {
+                        input.classList.remove('success', 'error');
+                    });
+                    strengthMeter.className = 'strength-meter';
+                    strengthText.textContent = 'Segurança da senha';
+                    strengthText.style.color = 'var(--text-muted)';
+                }, 2000);
+            }
+        });
+    </script>
+</body>
+</html>
